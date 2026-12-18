@@ -21,6 +21,12 @@ impl Dimension {
     }
 }
 
+impl Default for Dimension {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[derive(Clone)]
 pub struct Star {
     pub position: Dimension,
@@ -30,7 +36,7 @@ pub struct Star {
 impl Star {
     pub fn new(x: f64, y: f64, z: f64) -> Star {
         Star {
-            position: Dimension { x: x, y: y, z: z },
+            position: Dimension { x, y, z },
             speed: Dimension {
                 x: 0.0,
                 y: 0.0,
@@ -63,14 +69,14 @@ impl World {
         let width_2 = width as f64 / 2.0;
         let height_2 = height as f64 / 2.0;
         World {
-            width: width,
-            width_2: width_2,
-            height: height,
-            height_2: height_2,
-            deepness: deepness,
+            width,
+            width_2,
+            height,
+            height_2,
+            deepness,
             stars: vec![],
-            reverse_gravity: reverse_gravity,
-            star_size: star_size,
+            reverse_gravity,
+            star_size,
         }
     }
 
@@ -191,9 +197,9 @@ impl World {
             .iter()
             .filter(|star| {
                 star.position.x >= -self.width_2
-                    && star.position.x <= self.width_2 as f64
+                    && star.position.x <= self.width_2
                     && star.position.y >= -self.height_2
-                    && star.position.y <= self.height_2 as f64
+                    && star.position.y <= self.height_2
             })
             .count()
     }
