@@ -2,8 +2,6 @@ extern crate core;
 
 mod random;
 
-use core::u32;
-
 #[derive(Clone)]
 pub struct Dimension {
     pub x: f64,
