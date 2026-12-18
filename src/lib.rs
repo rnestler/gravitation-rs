@@ -152,7 +152,7 @@ impl World {
                     star_i.speed.z += speed_z;
                     star_j.speed.x -= speed_x;
                     star_j.speed.y -= speed_y;
-                    star_i.speed.z -= speed_z;
+                    star_j.speed.z -= speed_z;
                 } else {
                     let filter = 0.999;
                     let speed_x = (star_i.speed.x + star_j.speed.x) * 0.5 * (1.0 - filter);
