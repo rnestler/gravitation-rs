@@ -180,14 +180,14 @@ fn main() {
                 let pos_y = world_copy.height_2 + (camera_pos.y + star.position.y) / (zoom_factor);
 
                 if size > 3.0 {
-                    renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32 / 3) << 24 | 0x00FFFFFFu32).unwrap();
+                    renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32 / 3) | 0xFFFFFF00u32).unwrap();
                     size /= 1.5;
                 }
                 if size > 2.0 {
-                    renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32 / 2) << 24 | 0x00FFFFFFu32).unwrap();
+                    renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32 / 2) | 0xFFFFFF00u32).unwrap();
                     size /= 2.0;
                 }
-                renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32) << 24 | 0x00FFFFFFu32).unwrap();
+                renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32) | 0xFFFFFF00u32).unwrap();
             }
         }
 
