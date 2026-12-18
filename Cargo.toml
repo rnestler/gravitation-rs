@@ -7,6 +7,10 @@ authors = ["Raphael Nestler <raphael.nestler@gmail.com>"]
 rand = "0.3"
 piston_window = "0.146"
 time = "0.1"
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "0.4"
+wgpu = "23"
+winit = "0.30"
 
 [dev-dependencies.sdl2]
 version = "0.38"
