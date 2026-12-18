@@ -140,7 +140,7 @@ impl World {
                     star_j.speed.z += speed_z;
                 } else if dis_2 < limit_touching / 2.0 {
                     let dis = dis_2.sqrt();
-                    let dis_3 = dis_2 * dis * self.reverse_gravity; // * 2.0;
+                    let dis_3 = dis_2 * dis * self.reverse_gravity;
                     let speed_x = dis_x / dis_3;
                     let speed_y = dis_y / dis_3;
                     let speed_z = dis_z / dis_3;
@@ -164,18 +164,6 @@ impl World {
                     star_j.speed.x = star_j.speed.x * filter + speed_x;
                     star_j.speed.y = star_j.speed.y * filter + speed_y;
                     star_j.speed.z = star_j.speed.z * filter + speed_z;
-
-                    /*
-                    let speed_x = (star_i.speed.x + star_j.speed.x) * 0.5;
-                    let speed_y = (star_i.speed.y + star_j.speed.y) * 0.5;
-                    let speed_z = (star_i.speed.z + star_j.speed.z) * 0.5;
-                    star_i.speed.x = speed_x;
-                    star_i.speed.y = speed_y;
-                    star_i.speed.z = speed_z;
-                    star_j.speed.x = speed_x;
-                    star_j.speed.y = speed_y;
-                    star_j.speed.z = speed_z;
-                    */
                 }
 
                 self.stars[i] = star_i;
