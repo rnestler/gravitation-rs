@@ -389,6 +389,9 @@ impl App {
 
         thread::spawn(move || {
             let mut running = true;
+            let mut total_time = std::time::Duration::new(0, 0);
+            let mut frame_count = 0u64;
+            const PRINT_INTERVAL: u64 = 60;
             loop {
                 let mut world_copy = match rx.try_recv() {
                     Ok(ThreadCommand::Reset) => make_world(),
@@ -399,7 +402,19 @@ impl App {
                     _ => update_world.lock().unwrap().clone(),
                 };
                 if running {
+                    let start = std::time::Instant::now();
                     world_copy.update();
+                    let elapsed = start.elapsed();
+                    total_time += elapsed;
+                    frame_count += 1;
+
+                    if frame_count % PRINT_INTERVAL == 0 {
+                        let avg_ms = (total_time.as_secs() as f64 * 1000.0
+                            + total_time.subsec_nanos() as f64 / 1_000_000.0)
+                            / frame_count as f64;
+                        println!("[physics] avg update time: {:.4}ms ({} samples)", avg_ms, frame_count);
+                    }
+
                     *update_world.lock().unwrap() = world_copy;
                 } else {
                     thread::sleep(std::time::Duration::from_millis(1));
