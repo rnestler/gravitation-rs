@@ -1,11 +1,14 @@
-extern crate winit;
-extern crate wgpu;
 extern crate bytemuck;
-extern crate pollster;
 extern crate gravitation;
+extern crate pollster;
 extern crate rand;
+extern crate wgpu;
+extern crate winit;
 
-use std::sync::{Arc, Mutex, mpsc::{channel, Sender}};
+use std::sync::{
+    mpsc::{channel, Sender},
+    Arc, Mutex,
+};
 use std::thread;
 
 use winit::application::ApplicationHandler;
@@ -15,8 +18,8 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowId};
 
-use wgpu::util::DeviceExt;
 use rand::Rng;
+use wgpu::util::DeviceExt;
 
 use gravitation::*;
 
@@ -36,8 +39,13 @@ enum ThreadCommand {
 fn make_world() -> World {
     let mut rng = rand::thread_rng();
     let prng_init: (u32, u32, u32, u32) = rng.gen();
-    let mut world = World::new(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_DEEPNESS,
-                              REVERSE_GRAVITY, STAR_SIZE);
+    let mut world = World::new(
+        SCREEN_WIDTH,
+        SCREEN_HEIGHT,
+        SCREEN_DEEPNESS,
+        REVERSE_GRAVITY,
+        STAR_SIZE,
+    );
     world.add_random_stars(STAR_COUNT, Some(prng_init));
     world
 }
@@ -64,11 +72,11 @@ struct ScreenUniform {
 
 const QUAD_VERTICES: &[Vertex] = &[
     Vertex { pos: [-1.0, -1.0] },
-    Vertex { pos: [ 1.0, -1.0] },
-    Vertex { pos: [-1.0,  1.0] },
-    Vertex { pos: [-1.0,  1.0] },
-    Vertex { pos: [ 1.0, -1.0] },
-    Vertex { pos: [ 1.0,  1.0] },
+    Vertex { pos: [1.0, -1.0] },
+    Vertex { pos: [-1.0, 1.0] },
+    Vertex { pos: [-1.0, 1.0] },
+    Vertex { pos: [1.0, -1.0] },
+    Vertex { pos: [1.0, 1.0] },
 ];
 
 const SHADER_SRC: &str = r#"
@@ -139,7 +147,8 @@ impl WgpuState {
             power_preference: wgpu::PowerPreference::HighPerformance,
             compatible_surface: Some(&surface),
             force_fallback_adapter: false,
-        })).unwrap();
+        }))
+        .unwrap();
 
         let (device, queue) = pollster::block_on(adapter.request_device(
             &wgpu::DeviceDescriptor {
@@ -149,10 +158,13 @@ impl WgpuState {
                 memory_hints: wgpu::MemoryHints::Performance,
             },
             None,
-        )).unwrap();
+        ))
+        .unwrap();
 
         let size = window.inner_size();
-        let mut config = surface.get_default_config(&adapter, size.width, size.height).unwrap();
+        let mut config = surface
+            .get_default_config(&adapter, size.width, size.height)
+            .unwrap();
         config.present_mode = wgpu::PresentMode::AutoVsync;
         surface.configure(&device, &config);
 
@@ -170,19 +182,20 @@ impl WgpuState {
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
 
-        let screen_bind_group_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Screen BGL"),
-            entries: &[wgpu::BindGroupLayoutEntry {
-                binding: 0,
-                visibility: wgpu::ShaderStages::VERTEX,
-                ty: wgpu::BindingType::Buffer {
-                    ty: wgpu::BufferBindingType::Uniform,
-                    has_dynamic_offset: false,
-                    min_binding_size: None,
-                },
-                count: None,
-            }],
-        });
+        let screen_bind_group_layout =
+            device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+                label: Some("Screen BGL"),
+                entries: &[wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::VERTEX,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                }],
+            });
 
         let screen_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("Screen BG"),
@@ -303,11 +316,8 @@ impl WgpuState {
     }
 
     fn render(&mut self, instances: &[StarInstance]) {
-        self.queue.write_buffer(
-            &self.instance_buffer,
-            0,
-            bytemuck::cast_slice(instances),
-        );
+        self.queue
+            .write_buffer(&self.instance_buffer, 0, bytemuck::cast_slice(instances));
 
         let frame = match self.surface.get_current_texture() {
             Ok(f) => f,
@@ -316,11 +326,15 @@ impl WgpuState {
                 return;
             }
         };
-        let view = frame.texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let view = frame
+            .texture
+            .create_view(&wgpu::TextureViewDescriptor::default());
 
-        let mut encoder = self.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
-            label: Some("Render Encoder"),
-        });
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("Render Encoder"),
+            });
 
         {
             let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -329,7 +343,12 @@ impl WgpuState {
                     view: &view,
                     resolve_target: None,
                     ops: wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(wgpu::Color { r: 0.0, g: 0.0, b: 0.0, a: 1.0 }),
+                        load: wgpu::LoadOp::Clear(wgpu::Color {
+                            r: 0.0,
+                            g: 0.0,
+                            b: 0.0,
+                            a: 1.0,
+                        }),
                         store: wgpu::StoreOp::Store,
                     },
                 })],
@@ -404,67 +423,73 @@ impl App {
 
 impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        let window = Arc::new(event_loop.create_window(
-            Window::default_attributes()
-                .with_title("Gravity simulation")
-                .with_inner_size(winit::dpi::LogicalSize::new(SCREEN_WIDTH, SCREEN_HEIGHT))
-        ).unwrap());
+        let window = Arc::new(
+            event_loop
+                .create_window(
+                    Window::default_attributes()
+                        .with_title("Gravity simulation")
+                        .with_inner_size(winit::dpi::LogicalSize::new(SCREEN_WIDTH, SCREEN_HEIGHT)),
+                )
+                .unwrap(),
+        );
         let wgpu_state = WgpuState::new(window.clone());
         self.window = Some(window);
         self.wgpu = Some(wgpu_state);
     }
 
-    fn window_event(&mut self, event_loop: &ActiveEventLoop, _window_id: WindowId, event: WindowEvent) {
+    fn window_event(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        _window_id: WindowId,
+        event: WindowEvent,
+    ) {
         match event {
             WindowEvent::CloseRequested => {
                 event_loop.exit();
             }
 
-            WindowEvent::KeyboardInput { event, .. } => {
-                match event.state {
-                    ElementState::Pressed => {
-                        match event.physical_key {
-                            PhysicalKey::Code(KeyCode::Escape) => {
-                                event_loop.exit();
-                            }
-                            PhysicalKey::Code(KeyCode::Space) => {
-                                let _ = self.tx.send(ThreadCommand::Pause);
-                            }
-                            PhysicalKey::Code(KeyCode::Backspace) => {
-                                let _ = self.tx.send(ThreadCommand::Reset);
-                            }
-                            PhysicalKey::Code(KeyCode::ArrowLeft) => {
-                                self.camera_speed.x += 1.0;
-                            }
-                            PhysicalKey::Code(KeyCode::ArrowRight) => {
-                                self.camera_speed.x -= 1.0;
-                            }
-                            PhysicalKey::Code(KeyCode::ArrowUp) => {
-                                self.camera_speed.y += 1.0;
-                            }
-                            PhysicalKey::Code(KeyCode::ArrowDown) => {
-                                self.camera_speed.y -= 1.0;
-                            }
-                            _ => {}
-                        }
+            WindowEvent::KeyboardInput { event, .. } => match event.state {
+                ElementState::Pressed => match event.physical_key {
+                    PhysicalKey::Code(KeyCode::Escape) => {
+                        event_loop.exit();
                     }
-                    ElementState::Released => {
-                        match event.physical_key {
-                            PhysicalKey::Code(KeyCode::ArrowLeft) |
-                            PhysicalKey::Code(KeyCode::ArrowRight) => {
-                                self.camera_speed.x *= 0.1;
-                            }
-                            PhysicalKey::Code(KeyCode::ArrowUp) |
-                            PhysicalKey::Code(KeyCode::ArrowDown) => {
-                                self.camera_speed.y *= 0.1;
-                            }
-                            _ => {}
-                        }
+                    PhysicalKey::Code(KeyCode::Space) => {
+                        let _ = self.tx.send(ThreadCommand::Pause);
                     }
-                }
-            }
+                    PhysicalKey::Code(KeyCode::Backspace) => {
+                        let _ = self.tx.send(ThreadCommand::Reset);
+                    }
+                    PhysicalKey::Code(KeyCode::ArrowLeft) => {
+                        self.camera_speed.x += 1.0;
+                    }
+                    PhysicalKey::Code(KeyCode::ArrowRight) => {
+                        self.camera_speed.x -= 1.0;
+                    }
+                    PhysicalKey::Code(KeyCode::ArrowUp) => {
+                        self.camera_speed.y += 1.0;
+                    }
+                    PhysicalKey::Code(KeyCode::ArrowDown) => {
+                        self.camera_speed.y -= 1.0;
+                    }
+                    _ => {}
+                },
+                ElementState::Released => match event.physical_key {
+                    PhysicalKey::Code(KeyCode::ArrowLeft)
+                    | PhysicalKey::Code(KeyCode::ArrowRight) => {
+                        self.camera_speed.x *= 0.1;
+                    }
+                    PhysicalKey::Code(KeyCode::ArrowUp) | PhysicalKey::Code(KeyCode::ArrowDown) => {
+                        self.camera_speed.y *= 0.1;
+                    }
+                    _ => {}
+                },
+            },
 
-            WindowEvent::MouseInput { button: MouseButton::Left, state, .. } => {
+            WindowEvent::MouseInput {
+                button: MouseButton::Left,
+                state,
+                ..
+            } => {
                 if state == ElementState::Pressed {
                     self.left_mouse_down = true;
                     self.pending_drag_start = true;
@@ -531,8 +556,10 @@ impl ApplicationHandler for App {
                     }
 
                     if size < world_copy.star_size * 2.0 {
-                        let pos_x = world_copy.width_2 + (self.camera_pos.x + star.position.x) / zoom_factor;
-                        let pos_y = world_copy.height_2 + (self.camera_pos.y + star.position.y) / zoom_factor;
+                        let pos_x = world_copy.width_2
+                            + (self.camera_pos.x + star.position.x) / zoom_factor;
+                        let pos_y = world_copy.height_2
+                            + (self.camera_pos.y + star.position.y) / zoom_factor;
 
                         instances.push(StarInstance {
                             center: [pos_x as f32, pos_y as f32],

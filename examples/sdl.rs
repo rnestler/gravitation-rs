@@ -1,16 +1,16 @@
-extern crate sdl2;
 extern crate gravitation;
 extern crate rand;
+extern crate sdl2;
 
-use std::sync::{Arc, Mutex};
 use std::sync::mpsc::channel;
+use std::sync::{Arc, Mutex};
 use std::{thread, time};
 
-use sdl2::event::Event;
-use sdl2::pixels;
-use sdl2::keyboard::Keycode;
-use sdl2::gfx::primitives::DrawRenderer;
 use rand::Rng;
+use sdl2::event::Event;
+use sdl2::gfx::primitives::DrawRenderer;
+use sdl2::keyboard::Keycode;
+use sdl2::pixels;
 
 use gravitation::*;
 
@@ -30,7 +30,13 @@ enum ThreadCommand {
 fn make_world() -> World {
     let mut rng = rand::thread_rng();
     let prng_init: (u32, u32, u32, u32) = rng.gen();
-    let mut world = World::new(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_DEEPNESS, REVERSE_GRAVITY, STAR_SIZE);
+    let mut world = World::new(
+        SCREEN_WIDTH,
+        SCREEN_HEIGHT,
+        SCREEN_DEEPNESS,
+        REVERSE_GRAVITY,
+        STAR_SIZE,
+    );
     world.add_random_stars(STAR_COUNT, Some(prng_init));
     world
 }
@@ -38,7 +44,8 @@ fn make_world() -> World {
 fn main() {
     let sdl_context = sdl2::init().unwrap();
     let video_subsys = sdl_context.video().unwrap();
-    let window = video_subsys.window("Gravity simulation", SCREEN_WIDTH, SCREEN_HEIGHT)
+    let window = video_subsys
+        .window("Gravity simulation", SCREEN_WIDTH, SCREEN_HEIGHT)
         .position_centered()
         .opengl()
         .fullscreen()
@@ -56,7 +63,7 @@ fn main() {
 
     let (tx, rx) = channel();
     let update_world = world.clone();
-    thread::spawn(move|| {
+    thread::spawn(move || {
         let mut running = true;
         loop {
             let mut world_copy = match rx.try_recv() {
@@ -64,7 +71,7 @@ fn main() {
                 Ok(ThreadCommand::Pause) => {
                     running = !running;
                     update_world.lock().unwrap().clone()
-                },
+                }
                 _ => update_world.lock().unwrap().clone(),
             };
             if running {
@@ -80,69 +87,73 @@ fn main() {
     let mut camera_pos = Dimension::new();
     'main: loop {
         for event in events.poll_iter() {
-
             match event {
-
-                Event::MouseMotion{mousestate, xrel, yrel, ..} => {
+                Event::MouseMotion {
+                    mousestate,
+                    xrel,
+                    yrel,
+                    ..
+                } => {
                     if mousestate.left() {
                         camera_pos.x += xrel as f64;
                         camera_pos.y += yrel as f64;
                     }
                 }
 
-                Event::MouseWheel{y, ..} => {
+                Event::MouseWheel { y, .. } => {
                     camera_pos.z += y as f64 * 10.0;
                 }
 
-                Event::Quit {..} => break 'main,
+                Event::Quit { .. } => break 'main,
 
-                Event::KeyDown {keycode: Some(keycode), ..} => {
-                    match keycode {
-                        Keycode::Escape => break 'main,
-                        Keycode::Left => {
-                            camera_speed.x += 1.0;
-                        }
-                        Keycode::Right => {
-                            camera_speed.x -= 1.0;
-                        }
-
-                        Keycode::Up =>  {
-                            camera_speed.y += 1.0;
-                        }
-                        Keycode::Down =>  {
-                            camera_speed.y -= 1.0;
-                        }
-                        Keycode::Space => {
-                            tx.send(ThreadCommand::Pause).unwrap();
-                        }
-                        Keycode::Backspace => {
-                            tx.send(ThreadCommand::Reset).unwrap();
-                        }
-                        _ => (),
+                Event::KeyDown {
+                    keycode: Some(keycode),
+                    ..
+                } => match keycode {
+                    Keycode::Escape => break 'main,
+                    Keycode::Left => {
+                        camera_speed.x += 1.0;
                     }
-                }
-
-                Event::KeyUp {keycode: Some(keycode), ..} => {
-                    match keycode {
-                        Keycode::Left => {
-                            camera_speed.x *= 0.1;
-                        }
-                        Keycode::Right => {
-                            camera_speed.x *= 0.1;
-                        }
-                        Keycode::Up =>  {
-                            camera_speed.y *= 0.1;
-                        }
-                        Keycode::Down =>  {
-                            camera_speed.y *= 0.1;
-                        }
-
-                        _ => (),
+                    Keycode::Right => {
+                        camera_speed.x -= 1.0;
                     }
-                }
 
-                _ => {
-                }
+                    Keycode::Up => {
+                        camera_speed.y += 1.0;
+                    }
+                    Keycode::Down => {
+                        camera_speed.y -= 1.0;
+                    }
+                    Keycode::Space => {
+                        tx.send(ThreadCommand::Pause).unwrap();
+                    }
+                    Keycode::Backspace => {
+                        tx.send(ThreadCommand::Reset).unwrap();
+                    }
+                    _ => (),
+                },
+
+                Event::KeyUp {
+                    keycode: Some(keycode),
+                    ..
+                } => match keycode {
+                    Keycode::Left => {
+                        camera_speed.x *= 0.1;
+                    }
+                    Keycode::Right => {
+                        camera_speed.x *= 0.1;
+                    }
+                    Keycode::Up => {
+                        camera_speed.y *= 0.1;
+                    }
+                    Keycode::Down => {
+                        camera_speed.y *= 0.1;
+                    }
+
+                    _ => (),
+                },
+
+                _ => {}
             }
         }
 
@@ -180,21 +191,43 @@ fn main() {
                 let pos_y = world_copy.height_2 + (camera_pos.y + star.position.y) / (zoom_factor);
 
                 if size > 3.0 {
-                    renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32 / 3) | 0xFFFFFF00u32).unwrap();
+                    renderer
+                        .filled_circle(
+                            pos_x as i16,
+                            pos_y as i16,
+                            size as i16,
+                            (alpha as u32 / 3) | 0xFFFFFF00u32,
+                        )
+                        .unwrap();
                     size /= 1.5;
                 }
                 if size > 2.0 {
-                    renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32 / 2) | 0xFFFFFF00u32).unwrap();
+                    renderer
+                        .filled_circle(
+                            pos_x as i16,
+                            pos_y as i16,
+                            size as i16,
+                            (alpha as u32 / 2) | 0xFFFFFF00u32,
+                        )
+                        .unwrap();
                     size /= 2.0;
                 }
-                renderer.filled_circle(pos_x as i16, pos_y as i16, size as i16, (alpha as u32) | 0xFFFFFF00u32).unwrap();
+                renderer
+                    .filled_circle(
+                        pos_x as i16,
+                        pos_y as i16,
+                        size as i16,
+                        (alpha as u32) | 0xFFFFFF00u32,
+                    )
+                    .unwrap();
             }
         }
 
         let visible_counter = world_copy.count_visible();
         let threshold = STAR_COUNT / 2;
         if visible_counter < threshold {
-            tx.send(ThreadCommand::Reset).expect("Sending command to worker failed");
+            tx.send(ThreadCommand::Reset)
+                .expect("Sending command to worker failed");
         }
         renderer.present();
         thread::sleep(time::Duration::from_millis(1));

@@ -25,11 +25,11 @@ impl Xorshift128 {
     }
 
     pub fn next(&mut self) -> u32 {
-          let t: u32 = self.x ^ (self.x << 11);
-          self.x = self.y;
-          self.y = self.z;
-          self.z = self.w;
-          self.w ^= (self.w >> 19) ^ t ^ (t >> 8);
-          self.w
+        let t: u32 = self.x ^ (self.x << 11);
+        self.x = self.y;
+        self.y = self.z;
+        self.z = self.w;
+        self.w ^= (self.w >> 19) ^ t ^ (t >> 8);
+        self.w
     }
 }
