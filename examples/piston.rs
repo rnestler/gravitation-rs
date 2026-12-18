@@ -14,7 +14,11 @@ use gravitation::*;
 
 const SCREEN_WIDTH: u32 = 1920;
 const SCREEN_HEIGHT: u32 = 1080;
-const STAR_COUNT: u32 = 300;
+const SCREEN_DEEPNESS: u32 = 1000;
+const STAR_COUNT: usize = 300;
+
+const REVERSE_GRAVITY: f64 = 50.0;
+const STAR_SIZE: f64 = 20.0;
 
 enum ThreadCommand {
     Reset
@@ -23,7 +27,9 @@ enum ThreadCommand {
 fn make_world() -> World {
     let mut rng = rand::thread_rng();
     let prng_init: (u32, u32, u32, u32) = rng.gen();
-    World::new(SCREEN_WIDTH, SCREEN_HEIGHT, STAR_COUNT, Some(prng_init))
+    let mut world = World::new(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_DEEPNESS, REVERSE_GRAVITY, STAR_SIZE);
+    world.add_random_stars(STAR_COUNT, Some(prng_init));
+    world
 }
 
 struct Stats {
@@ -60,18 +66,21 @@ fn main() {
         use graphics::*;
         window.draw_2d(&e, |c, g, _| {
             clear([0.0; 4], g);
-            let mut visible_counter = 0; // Number of visible stars
             let world_copy = world.lock().unwrap().clone();
+            let mut mean_color = 0.0;
             for star in &world_copy.stars {
-                if star.position.x >= 0f64 && star.position.x <= SCREEN_WIDTH as f64 &&
-                    star.position.y >= 0f64 && star.position.y <= SCREEN_HEIGHT as f64 {
-                        visible_counter += 1;
-                    }
-                let size = 5.0;
-                ellipse([1.0, 1.0, 1.0, 1.0],
-                        [star.position.x, star.position.y, size, size],
+                //let color = ((star.speed.x * star.speed.x * star.speed.y * star.speed.y).sqrt() * 1000.0) as f32;
+                //let red = (star.speed.x * 10.0) as f32;
+                //let green = (star.speed.y * 10.0) as f32;
+                let color = 2.0 - (star.position.z * 2.0 / SCREEN_DEEPNESS as f64) as f32;
+                ellipse([1.0, 1.0, 1.0, color],
+                        [star.position.x, star.position.y, world_copy.star_size * color as f64, world_copy.star_size * color as f64],
                         c.transform, g);
+                mean_color += color;
             }
+            println!("{}", mean_color / world_copy.stars.len() as f32);
+
+            let visible_counter = world_copy.count_visible();
             let cycles_per_s = stats.lock().unwrap().cycles_per_s;
             println!("Cycles/s: {}", cycles_per_s);
             let threshold = STAR_COUNT / 2;
